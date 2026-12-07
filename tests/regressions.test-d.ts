@@ -42,6 +42,7 @@ describe('compiler selection', () => {
         output: { chunkFileNames: '[name].js' },
       },
     })
+
     expectTypeOf(config).toEqualTypeOf<TaroConfig<'vite'>>()
     expectTypeOf(defineConfig<'vite'>({ h5: { legacy: true } })).toEqualTypeOf<
       TaroConfig<'vite'>
@@ -54,6 +55,7 @@ describe('compiler selection', () => {
       h5: { devServer: { strictPort: true } },
       mini: { output: { chunkFileNames: '[name].js' } },
     }
+
     expectTypeOf(defineConfig(() => config)).returns.toEqualTypeOf<
       TaroConfig<'vite'>
     >()
@@ -147,6 +149,7 @@ describe('plugin options', () => {
         expectTypeOf(plugin[1].token).toEqualTypeOf<string>()
       }
     }
+
     expectTypeOf(inspectPlugin).parameter(0).toExtend<Plugin>()
   })
 })
@@ -156,9 +159,11 @@ describe('loader callbacks', () => {
     const options: SassLoaderOptions = {
       sassOptions(context) {
         expectTypeOf(context).toEqualTypeOf<WebpackLoaderContext>()
+
         return { loadPaths: [context.rootContext] }
       },
     }
+
     expectTypeOf(options).toEqualTypeOf<SassLoaderOptions>()
     expectTypeOf<
       Extract<
@@ -175,9 +180,11 @@ describe('loader callbacks', () => {
         expectTypeOf(mimetype).toEqualTypeOf<string>()
         expectTypeOf(encoding).toEqualTypeOf<string>()
         expectTypeOf(resourcePath).toEqualTypeOf<string>()
+
         return `data:${mimetype};base64,${content.toString('base64')}`
       },
     }
+
     expectTypeOf(options).toEqualTypeOf<URLLoaderOptions>()
   })
 })
@@ -187,8 +194,10 @@ describe('config factories', () => {
     const config = defineConfig(async (merge, env) => {
       expectTypeOf(merge).toEqualTypeOf<WebpackMerge>()
       expectTypeOf(env).toEqualTypeOf<TaroConfigEnv>()
+
       return { projectName: env.mode }
     })
+
     expectTypeOf(config).toEqualTypeOf<TaroConfigFnPromise>()
     expectTypeOf(
       config(() => ({}), { mode: 'development', command: 'build' }),
@@ -198,6 +207,7 @@ describe('config factories', () => {
   it('keeps sync-or-async factories callable', () => {
     const factory: TaroConfigFn = () =>
       Math.random() > 0.5 ? {} : Promise.resolve({})
+
     expectTypeOf(defineConfig(factory)).toEqualTypeOf<TaroConfigFn>()
   })
 })
